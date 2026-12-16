@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Newsroom | Secure Access</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#080d18;color:#f4f7fc;font-family:Inter,Arial,sans-serif}
+header{height:76px;padding:0 clamp(20px,6vw,80px);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff14}
+.brand{font-weight:900;letter-spacing:2px}.brand span{color:#66e0c4}.status{font-size:11px;color:#9aabc4;letter-spacing:1px}
+main{min-height:calc(100vh - 76px);display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 50% 25%,#1b3152 0%,#0b1323 48%,#080d18 78%)}
+.panel{width:min(440px,100%);padding:34px;border-radius:24px;background:#111c2eeF;border:1px solid #ffffff20;box-shadow:0 25px 90px #0008}
+.eyebrow{color:#69ddc2;font-size:11px;font-weight:800;letter-spacing:2px}h1{font-size:29px;margin:14px 0 8px}.muted{color:#9eacc1;font-size:14px;line-height:1.6}
+input{width:100%;margin:24px 0 12px;padding:17px 15px;border-radius:12px;border:1px solid #34445e;background:#091222;color:white;font-size:22px;letter-spacing:7px;text-align:center;outline:none}
+input:focus{border-color:#65d9bf;box-shadow:0 0 0 3px #65d9bf20}
+button{width:100%;padding:15px;border:0;border-radius:12px;background:#d8fff4;color:#09251e;font-weight:850;letter-spacing:.5px;cursor:pointer}
+#message{min-height:20px;margin-top:14px;font-size:13px;color:#ff9a9a;text-align:center}
+.foot{margin-top:20px;color:#71819a;font-size:11px;text-align:center}
+#news{display:none;width:min(1000px,100%);padding:28px 0}
+.newshead{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;margin-bottom:22px}
+.pill{font-size:11px;color:#69ddc2;border:1px solid #69ddc255;border-radius:30px;padding:8px 12px}
+.hero{padding:32px;border-radius:22px;background:linear-gradient(120deg,#183c5b,#17253e 60%,#30234c);border:1px solid #ffffff20}
+.hero small{color:#79e5d0;letter-spacing:2px;font-weight:800}.hero h2{font-size:clamp(30px,6vw,48px);max-width:700px;line-height:1.08;margin:18px 0}.hero p{color:#c2cde0;line-height:1.7;max-width:700px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:18px}.story{padding:22px;border:1px solid #ffffff18;background:#111c2d;border-radius:17px}.story small{color:#6ddbc2;font-weight:800;letter-spacing:1px}.story h3{margin:12px 0 8px}.story p{color:#9eacc1;font-size:13px;line-height:1.6}
+.logout{width:auto;padding:10px 15px;background:#263750;color:#eaf2ff}
+</style></head>
+<body>
+<header><div class="brand">NORTH<span>STAR</span> / NEWS</div><div class="status">DEMO NEWSROOM · SECURE GATE</div></header>
+<main>
+<section class="panel" id="gate">
+<div class="eyebrow">RESTRICTED ACCESS</div><h1>Welcome back.</h1>
+<p class="muted">Enter the active 8-digit access code to open the newsroom demo.</p>
+<form id="form"><input id="otp" inputmode="numeric" maxlength="8" minlength="8" pattern="[0-9]{8}" placeholder="••••••••" autocomplete="one-time-code" required><button type="submit">VERIFY &amp; CONTINUE</button></form>
+<div id="message" aria-live="polite"></div><div class="foot">Code refreshes every 30 seconds. Demo environment only.</div>
+</section>
+<section id="news">
+<div class="newshead"><div><div class="eyebrow">ACCESS GRANTED</div><h1 style="margin:8px 0">The Daily Brief</h1></div><div><span class="pill">● DEMO SESSION</span> <button class="logout" id="logout">LOCK</button></div></div>
+<article class="hero"><small>TOP STORY · DEMO</small><h2>Ideas, innovation and the stories shaping tomorrow.</h2><p>This is sample newsroom content created to demonstrate a code-protected page. Replace these cards with your own news content when publishing.</p></article>
+<div class="grid">
+<article class="story"><small>TECHNOLOGY</small><h3>Technology moves at a new pace</h3><p>A sample article about digital tools, emerging ideas and the future of connected experiences.</p></article>
+<article class="story"><small>BUSINESS</small><h3>Markets and business watch</h3><p>A placeholder news summary for your demo website. Add verified reporting and source links here.</p></article>
+<article class="story"><small>SCIENCE</small><h3>Research opens new possibilities</h3><p>A sample story card showing how categories and summaries can appear after successful verification.</p></article>
+</div></section>
+</main>
+<script>
+const KEY='demo_otp_shared_v1';
+const gate=document.getElementById('gate'), news=document.getElementById('news'), form=document.getElementById('form');
+form.addEventListener('submit',e=>{
+ e.preventDefault();
+ const entered=document.getElementById('otp').value;
+ let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY)||'null')}catch(err){}
+ if(saved && Date.now()<saved.expires && entered===saved.code){
+   gate.style.display='none';news.style.display='block';document.getElementById('message').textContent='';
+ }else{
+   document.getElementById('message').textContent='Invalid or expired code. Please check the generator and try again.';
+ }
+});
+document.getElementById('logout').addEventListener('click',()=>{
+ news.style.display='none';gate.style.display='block';document.getElementById('otp').value='';
+});
+</script></body></html>

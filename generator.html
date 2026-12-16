@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Secure Code Generator</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:radial-gradient(circle at 20% 10%,#19365d,#080d19 55%,#050810);font-family:Inter,Arial,sans-serif;color:#eef4ff;padding:20px}
+.card{width:min(480px,100%);padding:32px;border:1px solid #ffffff20;border-radius:25px;background:#101a2bdc;box-shadow:0 25px 80px #0008;backdrop-filter:blur(18px)}
+.tag{display:inline-block;color:#7de7d1;background:#1b5a5544;border:1px solid #36cbb255;padding:7px 11px;border-radius:30px;font-size:11px;letter-spacing:1.5px;font-weight:700}
+h1{font-size:27px;margin:18px 0 8px}.sub{color:#9eacc4;font-size:14px;line-height:1.6}
+.code{margin:28px 0 16px;padding:22px 12px;text-align:center;border-radius:17px;background:#080f1d;border:1px solid #ffffff17;font-size:clamp(34px,10vw,49px);font-weight:800;letter-spacing:9px;color:#7de7d1;font-variant-numeric:tabular-nums}
+.row{display:flex;justify-content:space-between;align-items:center;color:#aebbd0;font-size:13px}.timer{font-size:24px;font-weight:750;color:#fff}
+.track{height:6px;background:#29364c;border-radius:10px;margin:12px 0 24px;overflow:hidden}.bar{height:100%;width:100%;background:linear-gradient(90deg,#3de0bb,#5a9bff);transition:width 1s linear}
+button{width:100%;border:0;border-radius:12px;padding:14px;background:#d9fff5;color:#09251f;font-size:14px;font-weight:800;cursor:pointer}
+.note{margin-top:20px;color:#8291aa;font-size:12px;line-height:1.6}
+</style></head>
+<body><main class="card">
+<div class="tag">● LIVE DEMO SYSTEM</div><h1>Secure Code Generator</h1>
+<p class="sub">A fresh 8-digit access code is generated automatically every 30 seconds.</p>
+<div class="code" id="code">--------</div>
+<div class="row"><span>Next code in</span><span class="timer" id="timer">30s</span></div>
+<div class="track"><div class="bar" id="bar"></div></div>
+<button id="copy">COPY ACCESS CODE</button>
+<p class="note">Demo only: this code is stored in this browser's local storage. Keep the verification page on the same website origin and browser. This is not a secure authentication system.</p>
+</main>
+<script>
+const KEY='demo_otp_shared_v1';
+let current='';
+function randomCode(){return String(crypto.getRandomValues(new Uint32Array(1))[0]%100000000).padStart(8,'0')}
+function publish(){
+  current=randomCode();
+  const start=Date.now(), expires=start+30000;
+  const item={code:current,start,expires};
+  localStorage.setItem(KEY,JSON.stringify(item));
+  render(item);
+}
+function render(item){
+  document.getElementById('code').textContent=item.code;
+  document.getElementById('copy').onclick=async()=>{
+    try{await navigator.clipboard.writeText(item.code);document.getElementById('copy').textContent='COPIED!';setTimeout(()=>document.getElementById('copy').textContent='COPY ACCESS CODE',1300)}
+    catch(e){document.getElementById('copy').textContent='Copy unavailable';}
+  };
+}
+function tick(){
+  const item=JSON.parse(localStorage.getItem(KEY)||'null');
+  if(!item||Date.now()>=item.expires){publish();return}
+  if(item.code!==current)render(item);
+  const left=Math.max(0,Math.ceil((item.expires-Date.now())/1000));
+  document.getElementById('timer').textContent=left+'s';
+  document.getElementById('bar').style.width=(left/30*100)+'%';
+}
+publish();setInterval(tick,200);
+</script></body></html>
